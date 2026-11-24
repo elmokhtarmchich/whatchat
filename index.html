@@ -17,7 +17,6 @@
 <link rel="manifest" href="/manifest.webmanifest">
 
 <!-- Resource Hints for Performance -->
-<link rel="preconnect" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js">
 <link rel="preconnect" href="https://ipinfo.io">
 
 <!-- Preload critical resources -->
@@ -25,6 +24,8 @@
 <link rel="preload" href="./topnav.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" href="./intlTelInput.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" href="./index.js" as="script" onload="this.onload=null;this.removeAttribute('onload')">
+<link rel="preload" href="./vendor/intl-tel-input/17.0.8/intlTelInput.min.js" as="script" onload="this.onload=null;this.removeAttribute('onload')">
+<link rel="preload" href="./vendor/intl-tel-input/17.0.8/utils.js" as="script" onload="this.onload=null;this.removeAttribute('onload')">
 <link rel="preload" href="./icon/contact.svg" as="image" fetchpriority="high">
 <link rel="preload" href="./icon/bell.svg" as="image" fetchpriority="high">
 <link rel="preload" href="./icon/app.svg" as="image" fetchpriority="high">
@@ -33,7 +34,7 @@
 <link rel="preload" href="./icon/check.svg" as="image" fetchpriority="high">
 <link rel="preload" href="./icon/cut.svg" as="image" fetchpriority="high">
 <link rel="preload" href="./icon/openchaticon.svg" as="image" fetchpriority="high">
-<noscript><link href="./styles.css" rel="stylesheet"><link href="./topnav.css" rel="stylesheet"><link rel="stylesheet" href="./intlTelInput.css"><script src="./index.js"></script></noscript>
+<noscript><link href="./styles.css" rel="stylesheet"><link href="./topnav.css" rel="stylesheet"><link rel="stylesheet" href="./intlTelInput.css"><script src="./index.js"></script><script src="./vendor/intl-tel-input/17.0.8/intlTelInput.min.js"></script><script src="./vendor/intl-tel-input/17.0.8/utils.js"></script></noscript>
 
 <!-- System fonts (no external request) -->
 <style>
@@ -48,7 +49,8 @@
 
 <!-- Defer non-critical scripts -->
 <script src="./index.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js" defer></script>
+<script src="./vendor/intl-tel-input/17.0.8/intlTelInput.min.js" defer></script>
+<script src="./vendor/intl-tel-input/17.0.8/utils.js" defer></script>
 
 <!-- Google Analytics - moved to end of body -->
 <script>
@@ -199,7 +201,7 @@
 
 	// Function to get IP location
 	function getIp(callback) {
-		fetch('https://ipinfo.io/json?token=f0076d2b18eca7', { headers: { 'Accept': 'application/json' }})
+		fetch('https://ipinfo.io/json', { headers: { 'Accept': 'application/json' }})
 			.then((resp) => resp.json())
 			.catch(() => {
 				return { country: 'US' }; // Default to US if IPInfo lookup fails
@@ -224,7 +226,7 @@
 			initialCountry: "auto",
 			separateDialCode: "false",
 			geoIpLookup: getIp,
-			utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+			utilsScript: "./vendor/intl-tel-input/17.0.8/utils.js",
 		});
 
 		const info = document.querySelector(".alert-info");
