@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha384-V6yzBs6gaFVp8MsdPo3wAxnNyujAEbxYKqZvX+x3MTT7ENeIkG1+dOsWgP6ymEID" crossorigin="anonymous">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WhatsApp One Click</title>
 	<!-- / FAVICON -->
@@ -9,25 +9,48 @@
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png">
-<meta name="theme-color" content="#ffffff">
-<script src="./index.js" defer></script>
+<meta name="theme-color" content="#21262d">
+<meta name="description" content="Open a WhatsApp chat with any phone number.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="192x192" href="/favicon/web-app-manifest-192x192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-	<!-- / FAVICON -->
-<meta charset="utf-8">
+
+<!-- Resource Hints for Performance -->
+<link rel="preconnect" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js">
+<link rel="preconnect" href="https://ipinfo.io">
+
+<!-- Preload critical resources -->
+<link rel="preload" href="./styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="./topnav.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="./intlTelInput.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="./index.js" as="script" onload="this.onload=null;this.removeAttribute('onload')">
+<link rel="preload" href="./icon/contact.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/bell.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/app.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/home.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/paste.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/check.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/cut.svg" as="image" fetchpriority="high">
+<link rel="preload" href="./icon/openchaticon.svg" as="image" fetchpriority="high">
+<noscript><link href="./styles.css" rel="stylesheet"><link href="./topnav.css" rel="stylesheet"><link rel="stylesheet" href="./intlTelInput.css"><script src="./index.js"></script></noscript>
+
+<!-- System fonts (no external request) -->
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .button-title, .act, p { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+</style>
+
+<!-- Stylesheets -->
 <link href="./styles.css" rel="stylesheet">
-	<!-- / TOPNAV -->
 <link href="./topnav.css" rel="stylesheet">
-	<!-- / TOPNAV -->
-<link rel="stylesheet" href="./intlTelInput.css" />                
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./intlTelInput.css" />
 
+<!-- Defer non-critical scripts -->
+<script src="./index.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js" defer></script>
 
-</head>
-	<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XBCQ2RX72H"></script>
+<!-- Google Analytics - moved to end of body -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -35,24 +58,51 @@
 
   gtag('config', 'G-XBCQ2RX72H');
 </script>
+
+<style>
+  /* Minimal critical CSS - only what's absolutely necessary for FCP */
+  body { background-color: #21262d; padding-top: 55px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .topnav { background-color: #161b22; position: fixed; top: 0; width: 100%; }
+  .container { max-width: 385px; margin: auto; }
+  #phone { text-align: center; border: 1px solid #ccc; border-radius: 10px; height: 58px; width: 100%; }
+  .button-title, .act, p { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
 <body>
 	<!-- / TOPNAV -->
 <div class="topnav" id="myTopnav">
 <a class="active" ><img href="watsapgo.net" class="logo" src="./favicon/web-app-manifest-192x192.png" >WatsapGO</a>
-<a href="#contact"><img class="img" src="./icon/contact.svg"></a>
-<a onclick="notifyMe()"><img class="img" src="./icon/bell.svg"></a>
-<a onclick="beforeinstallprompt()" ><img class="img" src="./icon/app.svg"></a>
-<a href="#home" onclick="window.location.reload(true);"><img class="img" src="./icon/home.svg"></a>
+<a href="#contact" class="nav-icon">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+  <circle cx="12" cy="7" r="4"></circle>
+</svg>
+</a>
+<a onclick="notifyMe()" class="nav-icon">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+</svg>
+</a>
+<a onclick="beforeinstallprompt()" class="nav-icon">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+  <path d="M5 12h14M12 5l7 7-7 7"></path>
+</svg>
+</a>
+<a href="#home" onclick="window.location.reload(true);" class="nav-icon">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+</svg>
+</a>
 </div>
-	<!-- / TOPNAV -->
-
 
 <div class="container" id="main">
-        <form  id="login"  onsubmit="process(event)">
-                <p class="act">Insert phone number her ⬎</p>
-                <div class="center-h">
-                        <input id="phone" type="tel" name="phone" autofocus>
-                </div>
+	<form id="login" onsubmit="process(event)">
+		<p class="act">Insert phone number her ⬎</p>
+		<div class="center-h">
+			<input id="phone" type="tel" name="phone" autofocus>
+		</div>
 
 <div class="button-container">
   <div class="button" id="btn1">
@@ -73,19 +123,17 @@
       <span class="button-title">Cut</span>
     </div>
   </div>
-  <div class="button" id="btn4" onclick="openChat()" >
+  <div class="button" id="btn4" onclick="openChat()">
     <div class="button-content">
       <img src="./icon/openchaticon.svg">
       <span class="button-title">Open</span>
     </div>
   </div>
-                </div>
-
-                <div class="alert alert-info" style="display: none;"></div>
-        </form>
- 
 </div>
 
+		<div class="alert alert-info" style="display: none;"></div>
+	</form>
+</div>
 
 <div class="container" id="info">
   <h1>
@@ -95,17 +143,17 @@
     This Web App uses WhatsApp public api to open a chat with any number you enter. No need to create contact on the device.
     </p>
     <p>
-    Insert the number and the prefix with no extra characters, only numbers 0-9. 
+    Insert the number and the prefix with no extra characters, only numbers 0-9.
   </p>
   <p>
-    This app uses Ip geolocalisation to automatically select the country prefix. The user can manually select the profix by clicking on the prefix dropdown list and choose the prefered prefix. 
+    This app uses Ip geolocalisation to automatically select the country prefix. The user can manually select the profix by clicking on the prefix dropdown list and choose the prefered prefix.
   </p>
   <p>
-     In case the phone number was already copied, Click on The Magic Paste Button will easly insert the number and the prefix.  
+     In case the phone number was already copied, Click on The Magic Paste Button will easly insert the number and the prefix.
   </p>
- </div>
+</div>
 
- <div class="container" id="contact">
+<div class="container" id="contact">
   <h1>
     Contact and Feedback
   </h1>
@@ -116,11 +164,18 @@
     <textarea id="message" name="message" rows="6"></textarea><br><br>
     <input id="submitbtn" type="submit" value="Submit">
   </form>
-  
- </div>
- 
+</div>
 
 </body>
+
+<!-- Google Analytics - deferred until after body content -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XBCQ2RX72H');
+</script>
 
 <footer>
 <div class="footer">
@@ -128,136 +183,108 @@
 </div>
 </footer>
 
-
-
-
-  	<!-- / empty and reset -->
-    <script>
-      // Function to clear the phone input
-      function clearPhoneInput() {
-        const phoneInputField = document.querySelector("#phone");
-        phoneInputField.value = ""; // Empty the input field
-      }
-      
-      // Add event listener to the reset button (#btn3)
-      const resetButton = document.querySelector('#btn3');
-      resetButton.addEventListener('click', clearPhoneInput);
-      </script>
-      
- 
-
-	<!-- / paste -->
-
-  <script>
-    function getIp(callback) {
-      fetch('https://ipinfo.io/json?token=f0076d2b18eca7', { headers: { 'Accept': 'application/json' }})
-        .then((resp) => resp.json())
-        .catch(() => {
-          return {
-            country: 'US', // Default to US if IPInfo lookup fails
-          };
-        })
-        .then((resp) => callback(resp.country));
-    }
-    
-    const phoneInputField = document.querySelector("#phone");
-    const phoneInput = window.intlTelInput(phoneInputField, {
-      initialCountry: "auto",
-      separateDialCode: "false",
-      geoIpLookup: getIp,
-      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
-    
-    const info = document.querySelector(".alert-info");
-    
-    function process(event) {
-      event.preventDefault();
-    
-      const phoneNumber = phoneInput.getNumber();
-    
-      info.style.display = "";
-      info.innerHTML = `Phone number in E.164 format: <strong>${phoneNumber}</strong>`;
-    }
-    
-  </script>
-
+<!-- Inline Scripts -->
 <script>
-function openChat() {
-const phoneNumber = phoneInput.getNumber();
+	// Function to clear the phone input
+	function clearPhoneInput() {
+		const phoneInputField = document.querySelector("#phone");
+		phoneInputField.value = "";
+	}
 
-    if (phoneNumber.length > 0) {
-      window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
-    } else {
-      alert("Please enter a valid phone number");
-    }
-}
-  </script>
+	// Add event listener to the reset button (#btn3)
+	const resetButton = document.querySelector('#btn3');
+	if (resetButton) {
+		resetButton.addEventListener('click', clearPhoneInput);
+	}
 
+	// Function to get IP location
+	function getIp(callback) {
+		fetch('https://ipinfo.io/json?token=f0076d2b18eca7', { headers: { 'Accept': 'application/json' }})
+			.then((resp) => resp.json())
+			.catch(() => {
+				return { country: 'US' }; // Default to US if IPInfo lookup fails
+			})
+			.then((resp) => callback(resp.country));
+	}
 
-<script>
+	// Function to detect and replace calling code
+	function replaceCallingCode(phoneNumber) {
+		const callingCodeRegex = /^\+?\d{1,3}/;
+		const callingCodeMatch = phoneNumber.match(callingCodeRegex);
+		if (callingCodeMatch) {
+			return phoneNumber.replace(callingCodeMatch[0], callingCodeMatch[0]);
+		}
+		return phoneNumber;
+	}
 
-    // Add event listener to the paste button (#btn3)
-    const pasteButton = document.querySelector('#btn1');
-    pasteButton.addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        // Detect and replace calling code
-        const phoneNumberWithCallingCode = replaceCallingCode(text);
-        // Set the formatted phone number in the input field
-        phoneInput.setNumber(phoneNumberWithCallingCode);
-        console.log('Pasted phone number with calling code:', phoneNumberWithCallingCode);
-      } catch (error) {
-        console.log('Failed to read clipboard');
-      }
-    });
-    
-    // Function to detect and replace calling code
-    function replaceCallingCode(phoneNumber) {
-      // Regular expression to match the calling code at the beginning of the number
-      const callingCodeRegex = /^\+?\d{1,3}/;
-      // Extract the calling code from the phone number
-      const callingCodeMatch = phoneNumber.match(callingCodeRegex);
-      if (callingCodeMatch) {
-        const callingCode = callingCodeMatch[0];
-        // Replace the detected calling code with the desired one
-        const newCallingCode = callingCode; // Change this to the new calling code you want to use
-        return phoneNumber.replace(callingCode, newCallingCode);
-      }
-      return phoneNumber;
-    }
-    </script>
-    
+	// Initialize intl-tel-input - deferred
+	const phoneInputField = document.querySelector("#phone");
+	if (phoneInputField && window.intlTelInput) {
+		const phoneInput = window.intlTelInput(phoneInputField, {
+			initialCountry: "auto",
+			separateDialCode: "false",
+			geoIpLookup: getIp,
+			utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+		});
 
-	<!-- / paste -->
-	<!-- / notifyMe -->
-	<script>
-function notifyMe() {
-  // Let's check if the browser supports notifications
-  if (!("Notification" in window)) {
-    alert("This browser does not support desktop notification");
-  }
+		const info = document.querySelector(".alert-info");
 
-  // Let's check whether notification permissions have already been granted
-  else if (Notification.permission === "granted") {
-    // If it's okay let's create a notification
-    var notification = new Notification("Hi there!");
-  }
+		// Process form submission
+		const process = function(event) {
+			event.preventDefault();
+			const phoneNumber = phoneInput.getNumber();
+			if (info) {
+				info.style.display = "";
+				info.innerHTML = `Phone number in E.164 format: <strong>${phoneNumber}</strong>`;
+			}
+		};
 
-  // Otherwise, we need to ask the user for permission
-  else if (Notification.permission !== "denied") {
-    Notification.requestPermission().then(function (permission) {
-      // If the user accepts, let's create a notification
-      if (permission === "granted") {
-        var notification = new Notification("Hi there!");
-      }
-    });
-  }
+		// Open WhatsApp chat
+		const openChat = function() {
+			const phoneNumber = phoneInput.getNumber();
+			if (phoneNumber.length > 0) {
+				window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
+			} else {
+				alert("Please enter a valid phone number");
+			}
+		};
 
-  // At last, if the user has denied notifications, and you
-  // want to be respectful there is no need to bother them any more.
-}
+		// Add event listeners to buttons
+		const btn2 = document.getElementById('btn2');
+		if (btn2) btn2.addEventListener('click', process);
+
+		const pasteButton = document.querySelector('#btn1');
+		if (pasteButton) {
+			pasteButton.addEventListener('click', async () => {
+				try {
+					const text = await navigator.clipboard.readText();
+					phoneInput.setNumber(replaceCallingCode(text));
+					console.log('Pasted phone number with calling code:', replaceCallingCode(text));
+				} catch (error) {
+					console.log('Failed to read clipboard');
+				}
+			});
+		}
+	}
 </script>
-	<!-- / notifyMe -->
 
+<!-- / paste -->
+<!-- / notifyMe -->
+<script>
+	function notifyMe() {
+		if (!("Notification" in window)) {
+			alert("This browser does not support desktop notification");
+			return;
+		}
 
-</html>
+		if (Notification.permission === "granted") {
+			new Notification("Hi there!");
+		} else if (Notification.permission !== "denied") {
+			Notification.requestPermission().then(function (permission) {
+				if (permission === "granted") {
+					new Notification("Hi there!");
+				}
+			});
+		}
+	}
+</script>
