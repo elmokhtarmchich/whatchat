@@ -296,7 +296,16 @@
 		pasteButton.addEventListener('click', async () => {
 			try {
 				const text = await navigator.clipboard.readText();
-				const cleaned = replaceCallingCode(text);
+				if (!text || text.trim().length === 0) {
+					alert('Clipboard is empty. Please copy a phone number first.');
+					return;
+				}
+				const cleaned = replaceCallingCode(text.trim());
+				const digitsOnly = cleaned.replace(/\D/g, '');
+				if (digitsOnly.length === 0) {
+					alert('Clipboard does not contain a phone number.');
+					return;
+				}
 				if (phoneInput) {
 					phoneInput.setNumber(cleaned);
 				} else {
