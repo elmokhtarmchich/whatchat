@@ -186,7 +186,7 @@
 </footer>
 
 <!-- Inline Scripts -->
-<script>
+<script defer>
 	// Function to clear the phone input
 	function clearPhoneInput() {
 		const phoneInputField = document.querySelector("#phone");
@@ -204,7 +204,7 @@
 		fetch('https://ipinfo.io/json', { headers: { 'Accept': 'application/json' }})
 			.then((resp) => resp.json())
 			.catch(() => {
-				return { country: 'US' }; // Default to US if IPInfo lookup fails
+				return { country: 'US' };
 			})
 			.then((resp) => callback(resp.country));
 	}
@@ -219,41 +219,44 @@
 		return phoneNumber;
 	}
 
+	let phoneInput = null;
+	const info = document.querySelector(".alert-info");
+
+	// Process form submission
+	window.process = function(event) {
+		event.preventDefault();
+		if (!phoneInput) return;
+		const phoneNumber = phoneInput.getNumber();
+		if (info) {
+			info.style.display = "";
+			info.innerHTML = `Phone number in E.164 format: <strong>${phoneNumber}</strong>`;
+		}
+	};
+
+	// Open WhatsApp chat
+	window.openChat = function() {
+		if (!phoneInput) return;
+		const phoneNumber = phoneInput.getNumber();
+		if (phoneNumber.length > 0) {
+			window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
+		} else {
+			alert("Please enter a valid phone number");
+		}
+	};
+
 	// Initialize intl-tel-input - deferred
 	const phoneInputField = document.querySelector("#phone");
 	if (phoneInputField && window.intlTelInput) {
-		const phoneInput = window.intlTelInput(phoneInputField, {
+		phoneInput = window.intlTelInput(phoneInputField, {
 			initialCountry: "auto",
 			separateDialCode: "false",
 			geoIpLookup: getIp,
 			utilsScript: "./vendor/intl-tel-input/17.0.8/utils.js",
 		});
 
-		const info = document.querySelector(".alert-info");
-
-		// Process form submission
-		const process = function(event) {
-			event.preventDefault();
-			const phoneNumber = phoneInput.getNumber();
-			if (info) {
-				info.style.display = "";
-				info.innerHTML = `Phone number in E.164 format: <strong>${phoneNumber}</strong>`;
-			}
-		};
-
-		// Open WhatsApp chat
-		const openChat = function() {
-			const phoneNumber = phoneInput.getNumber();
-			if (phoneNumber.length > 0) {
-				window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
-			} else {
-				alert("Please enter a valid phone number");
-			}
-		};
-
 		// Add event listeners to buttons
 		const btn2 = document.getElementById('btn2');
-		if (btn2) btn2.addEventListener('click', process);
+		if (btn2) btn2.addEventListener('click', window.process);
 
 		const pasteButton = document.querySelector('#btn1');
 		if (pasteButton) {
@@ -272,7 +275,7 @@
 
 <!-- / paste -->
 <!-- / notifyMe -->
-<script>
+<script defer>
 	function notifyMe() {
 		if (!("Notification" in window)) {
 			alert("This browser does not support desktop notification");
