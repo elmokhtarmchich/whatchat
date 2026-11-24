@@ -221,12 +221,33 @@
 
 	let phoneInput = null;
 	const info = document.querySelector(".alert-info");
+	const phoneInputField = document.querySelector("#phone");
+
+	// Basic phone validation fallback when intl-tel-input is unavailable
+	function getBasicPhoneNumber() {
+		if (!phoneInputField) return "";
+		return phoneInputField.value.replace(/\D/g, "");
+	}
 
 	// Process form submission
 	window.process = function(event) {
 		event.preventDefault();
-		if (!phoneInput) return;
-		const phoneNumber = phoneInput.getNumber();
+		let phoneNumber;
+		if (phoneInput) {
+			phoneNumber = phoneInput.getNumber();
+		} else {
+			phoneNumber = getBasicPhoneNumber();
+			if (phoneNumber.length > 0) {
+				phoneNumber = "+" + phoneNumber;
+			}
+		}
+		if (!phoneNumber || phoneNumber.length < 2) {
+			if (info) {
+				info.style.display = "";
+				info.innerHTML = "Please enter a valid phone number";
+			}
+			return;
+		}
 		if (info) {
 			info.style.display = "";
 			info.innerHTML = `Phone number in E.164 format: <strong>${phoneNumber}</strong>`;
@@ -235,41 +256,51 @@
 
 	// Open WhatsApp chat
 	window.openChat = function() {
-		if (!phoneInput) return;
-		const phoneNumber = phoneInput.getNumber();
-		if (phoneNumber.length > 0) {
-			window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
+		let phoneNumber;
+		if (phoneInput) {
+			phoneNumber = phoneInput.getNumber();
 		} else {
-			alert("Please enter a valid phone number");
+			phoneNumber = getBasicPhoneNumber();
 		}
+		if (!phoneNumber || phoneNumber.length < 2) {
+			alert("Please enter a valid phone number");
+			return;
+		}
+		window.location.href = "https://api.whatsapp.com/send?phone=" + phoneNumber;
 	};
 
 	// Initialize intl-tel-input - deferred
-	const phoneInputField = document.querySelector("#phone");
 	if (phoneInputField && window.intlTelInput) {
-		phoneInput = window.intlTelInput(phoneInputField, {
-			initialCountry: "auto",
-			separateDialCode: "false",
-			geoIpLookup: getIp,
-			utilsScript: "./vendor/intl-tel-input/17.0.8/utils.js",
-		});
-
-		// Add event listeners to buttons
-		const btn2 = document.getElementById('btn2');
-		if (btn2) btn2.addEventListener('click', window.process);
-
-		const pasteButton = document.querySelector('#btn1');
-		if (pasteButton) {
-			pasteButton.addEventListener('click', async () => {
-				try {
-					const text = await navigator.clipboard.readText();
-					phoneInput.setNumber(replaceCallingCode(text));
-					console.log('Pasted phone number with calling code:', replaceCallingCode(text));
-				} catch (error) {
-					console.log('Failed to read clipboard');
-				}
+		try {
+			phoneInput = window.intlTelInput(phoneInputField, {
+				initialCountry: "auto",
+				separateDialCode: "false",
+				geoIpLookup: getIp,
+				utilsScript: "./vendor/intl-tel-input/17.0.8/utils.js",
 			});
+
+			// Add event listeners to buttons
+			const btn2 = document.getElementById('btn2');
+			if (btn2) btn2.addEventListener('click', window.process);
+
+			const pasteButton = document.querySelector('#btn1');
+			if (pasteButton) {
+				pasteButton.addEventListener('click', async () => {
+					try {
+						const text = await navigator.clipboard.readText();
+						phoneInput.setNumber(replaceCallingCode(text));
+						console.log('Pasted phone number with calling code:', replaceCallingCode(text));
+					} catch (error) {
+						console.log('Failed to read clipboard');
+					}
+				});
+			}
+		} catch (error) {
+			console.error('intl-tel-input initialization failed:', error);
+			phoneInput = null;
 		}
+	} else if (!window.intlTelInput) {
+		console.warn('intl-tel-input library not loaded; using basic phone validation fallback');
 	}
 </script>
 
