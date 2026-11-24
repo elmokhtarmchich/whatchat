@@ -282,25 +282,32 @@
 			// Add event listeners to buttons
 			const btn2 = document.getElementById('btn2');
 			if (btn2) btn2.addEventListener('click', window.process);
-
-			const pasteButton = document.querySelector('#btn1');
-			if (pasteButton) {
-				pasteButton.addEventListener('click', async () => {
-					try {
-						const text = await navigator.clipboard.readText();
-						phoneInput.setNumber(replaceCallingCode(text));
-						console.log('Pasted phone number with calling code:', replaceCallingCode(text));
-					} catch (error) {
-						console.log('Failed to read clipboard');
-					}
-				});
-			}
 		} catch (error) {
 			console.error('intl-tel-input initialization failed:', error);
 			phoneInput = null;
 		}
 	} else if (!window.intlTelInput) {
 		console.warn('intl-tel-input library not loaded; using basic phone validation fallback');
+	}
+
+	// Paste button - always attached, works with or without intl-tel-input
+	const pasteButton = document.querySelector('#btn1');
+	if (pasteButton) {
+		pasteButton.addEventListener('click', async () => {
+			try {
+				const text = await navigator.clipboard.readText();
+				const cleaned = replaceCallingCode(text);
+				if (phoneInput) {
+					phoneInput.setNumber(cleaned);
+				} else {
+					phoneInputField.value = cleaned;
+				}
+				console.log('Pasted phone number:', cleaned);
+			} catch (error) {
+				console.error('Failed to read clipboard:', error);
+				alert('Unable to read clipboard. Please paste manually.');
+			}
+		});
 	}
 </script>
 
