@@ -1,6 +1,17 @@
-const CACHE_NAME = 'watsapgo-v2';
+const CACHE_NAME = 'watsapgo-v29';
 const APP_SHELL = [
+  '/',
+  '/guide',
+  '/faq',
+  '/privacy',
+  '/contact',
+  '/support',
   './index.html',
+  './guide.html',
+  './faq.html',
+  './privacy.html',
+  './contact.html',
+  './support.html',
   './index.js',
   './styles.css',
   './topnav.css',
@@ -12,6 +23,8 @@ const APP_SHELL = [
   './favicon/favicon.svg',
   './favicon/apple-touch-icon.png',
   './favicon/favicon-96x96.png',
+  './favicon/app-icon_192x192.png',
+  './favicon/app-icon_512x512.png',
   './favicon/web-app-manifest-192x192.png',
   './favicon/web-app-manifest-512x512.png',
   './icon/contact.svg',
@@ -23,6 +36,7 @@ const APP_SHELL = [
   './icon/cut.svg',
   './icon/openchaticon.svg',
   './images/WhatsApp.png',
+  './images/whatsapp-bg.png',
   './images/logohead.png',
   './images/icons-192.png',
   './images/icons-512.png',
@@ -31,6 +45,10 @@ const APP_SHELL = [
 const EXTERNAL_DOMAINS = [
   'api.whatsapp.com',
   'ipinfo.io',
+  'js.stripe.com',
+  'checkout.stripe.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
   'www.googletagmanager.com',
   'www.google-analytics.com',
 ];
@@ -84,10 +102,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isNavigationRequest(request)) {
+    const parsedUrl = new URL(url);
+    const hasSearchParams = parsedUrl.search.length > 0;
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && !hasSearchParams) {
             const responseToCache = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, responseToCache));
           }

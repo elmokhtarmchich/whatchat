@@ -1,0 +1,5 @@
+{
+  "name": "WatsapGO",
+  "description": "Open a WhatsApp chat with any phone number.",
+  "requestFramePermissions": []
+}

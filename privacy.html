@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy — WatsapGO</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png">
+  <meta name="theme-color" content="#0d0d0e">
+  <meta name="description" content="How WatsapGO handles phone numbers, IP country detection, and contact form messages.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WatsapGO">
+  <link rel="manifest" href="/manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Geist+Mono:wght@400;500;700&family=Geist:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./topnav.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./index.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="sidebar-nav" id="myTopnav" aria-label="Primary navigation">
+      <a href="/" class="sidebar-brand" title="WatsapGO Dialer">
+        <img src="./favicon/web-app-manifest-192x192.png" alt="WatsapGO logo" class="logo">
+        <span class="brand-label-mobile">WatsapGO</span>
+      </a>
+
+      <div class="sidebar-links">
+        <a href="/" class="nav-icon-link" title="Dialer" aria-label="Dialer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M8 12h8"></path>
+            <path d="M12 8v8"></path>
+          </svg>
+        </a>
+        <a href="/guide" class="nav-icon-link" title="Format Guide" aria-label="Guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </a>
+        <a href="/faq" class="nav-icon-link" title="FAQ" aria-label="FAQ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </a>
+        <a href="/privacy" class="nav-icon-link is-active" aria-current="page" title="Privacy" aria-label="Privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </a>
+        <a href="/contact" class="nav-icon-link" title="Contact" aria-label="Contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-icon-link pwa-install-icon-btn" id="sidebarInstallBtn" data-pwa-install aria-label="Install WatsapGO App" title="Install WatsapGO App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <a href="/support" class="support-button" id="supportBtn" title="Support WatsapGO" aria-label="Support WatsapGO">
+          <svg class="support-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span class="support-button-text">Support</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <nav class="mobile-nav" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="/" class="mobile-nav-link">Dialer</a>
+      <a href="/guide" class="mobile-nav-link">Guide</a>
+      <a href="/faq" class="mobile-nav-link">FAQ</a>
+      <a href="/privacy" class="mobile-nav-link is-active" aria-current="page">Privacy</a>
+      <a href="/contact" class="mobile-nav-link">Contact</a>
+      <a href="/support" class="mobile-nav-link">Support Us</a>
+      <button type="button" class="mobile-nav-link mobile-nav-install" data-pwa-install>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Install App</span>
+      </button>
+    </nav>
+
+    <main class="console">
+      <div class="meta-tag">LOCAL-ONLY PRIVACY</div>
+      <h1>Privacy &amp; Data.</h1>
+      <p class="desc">WatsapGO is built as a client-side utility. Your phone numbers stay on your device.</p>
+
+      <div class="terminal-grid">
+        <section class="terminal-card" aria-labelledby="privacy-local-heading">
+          <h2 class="section-title" id="privacy-local-heading">Phone Numbers &amp; Clipboard</h2>
+          <ol class="guide-list">
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">01.</span>Client-Side Formatting Only</h3>
+              <p class="guide-step-desc">All number validation, E.164 normalization, and WhatsApp URL generation run locally in your browser using intl-tel-input. Numbers are never sent to our server.</p>
+            </li>
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">02.</span>On-Demand Clipboard Access</h3>
+              <p class="guide-step-desc">Clipboard data is read only when you explicitly click Paste, and only the extracted numeric phone input is placed into the dialer field.</p>
+            </li>
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">03.</span>Direct WhatsApp Handoff</h3>
+              <p class="guide-step-desc">When you click Open in WhatsApp, your browser navigates directly to api.whatsapp.com with the formatted number.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="terminal-card" aria-labelledby="privacy-network-heading">
+          <h2 class="section-title" id="privacy-network-heading">Network Requests &amp; Storage</h2>
+          <ol class="guide-list">
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">01.</span>IP Country Lookup</h3>
+              <p class="guide-step-desc">On dialer load, the browser queries ipinfo.io solely to detect your two-letter country code for the default dialing prefix. If unavailable, it falls back cleanly to US.</p>
+            </li>
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">02.</span>Offline PWA Cache</h3>
+              <p class="guide-step-desc">A browser service worker caches static app files locally so WatsapGO loads reliably even on slow or offline connections.</p>
+            </li>
+            <li class="guide-item">
+              <h3 class="guide-step-title"><span class="step-num">03.</span>Feedback Submissions</h3>
+              <p class="guide-step-desc">When you submit the Contact form, only the email and message you provide are transmitted to respond to your inquiry.</p>
+            </li>
+          </ol>
+          <div class="card-actions-row">
+            <a href="/contact" class="text-link">Questions? Contact us</a>
+            <a href="/" class="text-link">Return to Dialer</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="info-pane" aria-label="Quick navigation">
+      <div>
+        <div class="section-title">Quick Links</div>
+        <button type="button" class="card" data-pwa-install>
+          <h3><span>Install WatsapGO App</span><span class="card-tag">PWA</span></h3>
+          <p>Run WatsapGO locally from your home screen or desktop.</p>
+        </button>
+        <a href="/" class="card">
+          <h3><span>Open Dialer</span><span class="card-tag">Home</span></h3>
+          <p>Return to the dialer to start a direct WhatsApp chat.</p>
+        </a>
+        <a href="/contact" class="card">
+          <h3><span>Contact &amp; Feedback</span><span class="card-tag">Contact</span></h3>
+          <p>Reach out regarding privacy questions.</p>
+        </a>
+        <a href="/support" class="card">
+          <h3><span>Support Us</span><span class="card-tag">♥</span></h3>
+          <p>Support ad-free, tracker-free development.</p>
+        </a>
+      </div>
+    </aside>
+
+    <footer class="status-bar">
+      <div class="status-point">
+        <span class="dot" aria-hidden="true"></span>
+        <span>WatsapGO · Direct chat via WhatsApp public API</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/" class="footer-link">Dialer</a>
+        <a href="/guide" class="footer-link">Guide</a>
+        <a href="/faq" class="footer-link">FAQ</a>
+        <a href="/contact" class="footer-link">Contact</a>
+        <a href="/support" class="footer-link">Support</a>
+        <button type="button" class="footer-link footer-install-btn" data-pwa-install>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install App</span>
+        </button>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
