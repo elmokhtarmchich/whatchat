@@ -3,10 +3,11 @@
 .app-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: 1fr auto auto;
   min-height: 100vh;
   width: 100%;
   max-width: 100%;
+  padding-top: 56px;
   overflow-x: clip;
   background-color: var(--bg);
 }
@@ -15,6 +16,7 @@
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
+    padding-top: 0;
     padding-left: 76px;
     padding-bottom: 56px;
   }
@@ -24,25 +26,30 @@
   .app-shell {
     grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-rows: 1fr;
+    padding-top: 0;
     padding-left: 80px;
     padding-bottom: 56px;
   }
 }
 
-/* Left Sidebar Navigation */
+/* Fixed Navigation Bar (Topbar on mobile, Left Sidebar on tablet/desktop) */
 .sidebar-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
   background-color: var(--bg);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 0 12px;
   gap: 8px;
   width: 100%;
   min-width: 0;
-  position: relative;
-  z-index: 60;
+  z-index: 80;
 }
 
 @media (min-width: 768px) {
@@ -50,8 +57,10 @@
     position: fixed;
     top: 0;
     left: 0;
+    right: auto;
     bottom: 56px;
     width: 76px;
+    height: auto;
     flex-direction: column;
     justify-content: flex-start;
     border-bottom: none;
@@ -59,7 +68,7 @@
     padding: 24px 0;
     gap: 20px;
     overflow-y: auto;
-    z-index: 60;
+    z-index: 80;
   }
 }
 
@@ -319,10 +328,10 @@
 
 .mobile-nav {
   position: fixed;
-  top: 64px;
-  right: 16px;
+  top: 62px;
+  right: 12px;
   width: 220px;
-  z-index: 70;
+  z-index: 90;
   background-color: #161618;
   border: 1px solid var(--border);
   border-radius: 4px;

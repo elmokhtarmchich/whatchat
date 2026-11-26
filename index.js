@@ -1,3 +1,25 @@
+// Capture PWA install prompt early (before DOMContentLoaded) so it is never missed
+let earlyDeferredPrompt = null;
+let earlyAppInstalled = false;
+let onPromptReadyCallback = null;
+let onAppInstalledCallback = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  earlyDeferredPrompt = e;
+  if (typeof onPromptReadyCallback === 'function') {
+    onPromptReadyCallback(e);
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  earlyDeferredPrompt = null;
+  earlyAppInstalled = true;
+  if (typeof onAppInstalledCallback === 'function') {
+    onAppInstalledCallback();
+  }
+});
+
 // Service worker registration for offline PWA support
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -561,13 +583,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // PWA Install Prompt & Guided Fallback Modal
   const installButtons = Array.from(document.querySelectorAll('[data-pwa-install]'));
   if (installButtons.length > 0) {
-    let deferredPrompt = null;
+    let deferredPrompt = earlyDeferredPrompt;
     let installModal = null;
     let lastTriggerEl = null;
 
     const standaloneQuery = window.matchMedia('(display-mode: standalone)');
     const isStandaloneMode = () =>
-      standaloneQuery.matches || window.navigator.standalone === true;
+      standaloneQuery.matches || window.navigator.standalone === true || earlyAppInstalled;
 
     const setInstallButtonsVisible = (visible) => {
       installButtons.forEach((btn) => {
@@ -576,29 +598,58 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
+    const triggerNativeInstall = async () => {
+      if (!deferredPrompt) return false;
+      try {
+        await deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        earlyDeferredPrompt = null;
+        installButtons.forEach((el) => el.removeAttribute('data-pwa-ready'));
+        if (outcome === 'accepted') {
+          setInstallButtonsVisible(false);
+          closeInstallModal();
+        }
+        return true;
+      } catch (err) {
+        console.error('PWA install prompt failed:', err);
+        return false;
+      }
+    };
+
     const getPlatformSteps = () => {
       const ua = window.navigator.userAgent || '';
       const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isMacSafari = /Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua);
+      const isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      const isMacSafari = /Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|Firefox/i.test(ua);
       const isAndroid = /Android/i.test(ua);
+      const isFirefox = /Firefox|FxiOS/i.test(ua);
 
       if (isIOS) {
         return {
           title: 'Install on iPhone or iPad',
-          subtitle: 'Add WatsapGO to your Home Screen using Safari for quick offline access.',
-          steps: [
-            'Tap the <strong>Share</strong> button in Safari&rsquo;s toolbar.',
-            'Scroll down the share sheet and tap <strong>Add to Home Screen</strong>.',
-            'Tap <strong>Add</strong> in the top-right corner to finish installing.',
-          ],
+          subtitle: isIOSSafari
+            ? 'This browser does not support automatic install prompts. Follow these steps to add WatsapGO to your Home Screen:'
+            : 'Automatic install prompts are not supported on iOS browsers. You can still add WatsapGO to your Home Screen:',
+          steps: isIOSSafari
+            ? [
+                'Tap the <strong>Share</strong> button in Safari&rsquo;s toolbar.',
+                'Scroll down the share sheet and tap <strong>Add to Home Screen</strong>.',
+                'Tap <strong>Add</strong> in the top-right corner to finish installing.',
+              ]
+            : [
+                'Tap the <strong>Share</strong> button in your address bar (or open this page in <strong>Safari</strong>).',
+                'Select <strong>Add to Home Screen</strong> from the share menu.',
+                'Tap <strong>Add</strong> to install WatsapGO onto your home screen.',
+              ],
         };
       }
 
       if (isMacSafari) {
         return {
           title: 'Install on Mac (Safari)',
-          subtitle: 'Add WatsapGO to your macOS Dock as a standalone app.',
+          subtitle: 'Safari does not support one-click web install prompts. Follow these steps to install WatsapGO:',
           steps: [
             'In Safari&rsquo;s menu bar, click <strong>File</strong> &rarr; <strong>Add to Dock</strong> (or click the <strong>Share</strong> icon).',
             'Confirm the app name and click <strong>Add</strong>.',
@@ -606,24 +657,35 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       }
 
+      if (isFirefox && !isAndroid) {
+        return {
+          title: 'Browser Does Not Support App Install',
+          subtitle: 'Desktop Firefox does not support installing web apps directly.',
+          steps: [
+            'Open <strong>WatsapGO</strong> in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> to install it as a standalone desktop app.',
+            'Or bookmark this page in Firefox (<strong>Ctrl/Cmd + D</strong>) for quick one-click access.',
+          ],
+        };
+      }
+
       if (isAndroid) {
         return {
           title: 'Install on Android',
-          subtitle: 'Install WatsapGO onto your home screen for one-tap WhatsApp dialing.',
+          subtitle: 'Automatic install is not available in this browser right now. Install WatsapGO manually:',
           steps: [
             'Open your browser&rsquo;s menu (<strong>&vellip;</strong>) in the top-right corner.',
             'Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.',
-            'Confirm to launch WatsapGO as a standalone app.',
+            'Confirm to add WatsapGO as a standalone app.',
           ],
         };
       }
 
       return {
         title: 'Install WatsapGO App',
-        subtitle: 'Install WatsapGO as a standalone desktop app for faster access and offline support.',
+        subtitle: 'Automatic installation is unavailable in this window. You can install WatsapGO manually:',
         steps: [
-          'Look for the <strong>Install</strong> icon in your browser&rsquo;s address bar (Chrome or Edge).',
-          'Or open your browser menu (<strong>&vellip;</strong>) and choose <strong>Install WatsapGO</strong> / <strong>Save and share &rarr; Install page as app</strong>.',
+          'Look for the <strong>Install</strong> icon on the right side of your address bar (Chrome or Edge).',
+          'Or open your browser menu (<strong>&vellip;</strong>) and choose <strong>Cast, save, and share &rarr; Install WatsapGO</strong> (or <strong>Install page as app</strong>).',
         ],
       };
     };
@@ -655,7 +717,11 @@ document.addEventListener('DOMContentLoaded', () => {
         .join('');
 
       const iframeNote = inIframe
-        ? `<div class="pwa-modal-note">Preview Note: Browsers restrict native PWA install prompts inside embedded preview frames. Open WatsapGO directly in its own browser tab to trigger one-click install.</div>`
+        ? `<div class="pwa-modal-note">Preview Note: Browsers restrict native PWA install prompts inside embedded preview frames. Open WatsapGO in its own browser tab to trigger one-click install.</div>`
+        : '';
+
+      const openTabAction = inIframe
+        ? `<a href="/" target="_blank" rel="noopener noreferrer" class="button button-primary" data-pwa-open-tab>Open in Browser Tab</a>`
         : '';
 
       backdrop.innerHTML = `
@@ -671,10 +737,17 @@ document.addEventListener('DOMContentLoaded', () => {
           <ol class="pwa-modal-steps">${stepsHtml}</ol>
           ${iframeNote}
           <div class="pwa-modal-actions">
+            <button type="button" class="button button-primary" data-pwa-modal-install hidden>Install App</button>
+            ${openTabAction}
             <button type="button" class="button" data-pwa-close>Close</button>
           </div>
         </div>
       `;
+
+      const openTabEl = backdrop.querySelector('[data-pwa-open-tab]');
+      if (openTabEl) {
+        openTabEl.href = window.location.href;
+      }
 
       const closeModal = () => {
         backdrop.hidden = true;
@@ -688,6 +761,13 @@ document.addEventListener('DOMContentLoaded', () => {
           closeModal();
         }
       });
+
+      const modalInstallBtn = backdrop.querySelector('[data-pwa-modal-install]');
+      if (modalInstallBtn) {
+        modalInstallBtn.addEventListener('click', () => {
+          triggerNativeInstall();
+        });
+      }
 
       backdrop.querySelector('.pwa-modal-x').addEventListener('click', closeModal);
       backdrop.querySelector('[data-pwa-close]').addEventListener('click', closeModal);
@@ -703,11 +783,40 @@ document.addEventListener('DOMContentLoaded', () => {
       return installModal;
     };
 
-    const closeInstallModal = () => {
+    function closeInstallModal() {
       if (installModal) {
         installModal.hidden = true;
       }
+    }
+
+    const syncPromptReadyUI = (e) => {
+      deferredPrompt = e;
+      if (!isStandaloneMode()) {
+        setInstallButtonsVisible(true);
+        installButtons.forEach((btn) => btn.setAttribute('data-pwa-ready', 'true'));
+        if (installModal) {
+          const modalInstallBtn = installModal.querySelector('[data-pwa-modal-install]');
+          if (modalInstallBtn) modalInstallBtn.hidden = false;
+        }
+      }
     };
+
+    const handleAppInstalledUI = () => {
+      deferredPrompt = null;
+      earlyDeferredPrompt = null;
+      setInstallButtonsVisible(false);
+      closeInstallModal();
+      if (dialerStatus) {
+        showDialerBubble('WatsapGO has been installed on your device.', false);
+      }
+    };
+
+    onPromptReadyCallback = syncPromptReadyUI;
+    onAppInstalledCallback = handleAppInstalledUI;
+
+    if (deferredPrompt && !isStandaloneMode()) {
+      syncPromptReadyUI(deferredPrompt);
+    }
 
     if (isStandaloneMode()) {
       setInstallButtonsVisible(false);
@@ -722,24 +831,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandaloneMode()) {
-        setInstallButtonsVisible(true);
-        installButtons.forEach((btn) => btn.setAttribute('data-pwa-ready', 'true'));
-      }
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      setInstallButtonsVisible(false);
-      closeInstallModal();
-      if (dialerStatus) {
-        showDialerBubble('WatsapGO has been installed on your device.', false);
-      }
-    });
-
     installButtons.forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (mobileMenu && menuToggle) {
@@ -747,23 +838,18 @@ document.addEventListener('DOMContentLoaded', () => {
           menuToggle.setAttribute('aria-expanded', 'false');
         }
 
-        if (deferredPrompt) {
-          try {
-            await deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            installButtons.forEach((el) => el.removeAttribute('data-pwa-ready'));
-            if (outcome === 'accepted') {
-              setInstallButtonsVisible(false);
-            }
-            return;
-          } catch (err) {
-            console.error('PWA install prompt failed:', err);
-          }
+        if (deferredPrompt || earlyDeferredPrompt) {
+          deferredPrompt = deferredPrompt || earlyDeferredPrompt;
+          const handled = await triggerNativeInstall();
+          if (handled) return;
         }
 
         lastTriggerEl = btn;
         const modal = ensureInstallModal();
+        const modalInstallBtn = modal.querySelector('[data-pwa-modal-install]');
+        if (modalInstallBtn) {
+          modalInstallBtn.hidden = !deferredPrompt;
+        }
         modal.hidden = false;
         const closeBtn = modal.querySelector('[data-pwa-close]');
         if (closeBtn) closeBtn.focus();

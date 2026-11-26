@@ -137,6 +137,38 @@ body {
   flex-shrink: 0;
 }
 
+.support-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  background-color: rgba(255, 77, 109, 0.09);
+  border: 1px solid rgba(255, 77, 109, 0.42);
+  border-radius: 2px;
+  color: #ffd4dc;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.support-inline-btn:hover {
+  background-color: rgba(255, 77, 109, 0.2);
+  border-color: #ff4d6d;
+  color: #ffffff;
+}
+
+.support-inline-btn svg {
+  width: 13px;
+  height: 13px;
+  color: #ff4d6d;
+  flex-shrink: 0;
+}
+
 .console h1 {
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 4.2vw, 3.5rem);
@@ -278,7 +310,7 @@ body {
   text-align: center;
   width: 100%;
   height: 62px;
-  padding: 10px 56px;
+  padding: 10px 64px;
   outline: none;
   appearance: none;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -319,14 +351,13 @@ body {
 
 .button-container {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
-  gap: 10px;
+  gap: 8px;
 }
 
 @media (min-width: 480px) {
   .button-container {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   }
 }
@@ -375,15 +406,23 @@ body {
 .button-container .button {
   width: 100%;
   min-width: 0;
-  min-height: 68px;
+  min-height: 62px;
   height: auto;
-  padding: 12px 10px;
+  padding: 10px 4px;
   border-radius: 4px;
+}
+
+@media (min-width: 480px) {
+  .button-container .button {
+    min-height: 68px;
+    padding: 12px 10px;
+  }
 }
 
 .button-container .button-content {
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .button-container .button img,
@@ -395,7 +434,7 @@ body {
 }
 
 .button-container .button-title {
-  font-size: 0.72rem;
+  font-size: clamp(0.64rem, 2.8vw, 0.72rem);
 }
 
 /* Static Smart Glow for #btn1 (Paste) harmonized with #bbff00 / dark terminal */
@@ -912,9 +951,18 @@ body {
 }
 
 .iti__selected-flag {
-  padding: 0 10px 0 14px;
-  min-width: 50px;
+  padding: 0 10px 0 13px;
+  min-width: 58px;
   border-radius: 3px 0 0 3px;
+}
+
+.iti__selected-flag .iti__flag {
+  transform: scale(1.3);
+  transform-origin: left center;
+}
+
+.iti__selected-flag .iti__arrow {
+  margin-left: 12px;
 }
 
 .iti__arrow {
@@ -1174,8 +1222,15 @@ body {
 
 .pwa-modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.pwa-modal-actions .button {
+  width: auto;
+  min-height: 40px;
+  padding: 10px 16px;
 }
 
 .save-phone-preview {

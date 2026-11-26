@@ -1,4 +1,4 @@
-const CACHE_NAME = 'watsapgo-v32';
+const CACHE_NAME = 'watsapgo-v38';
 const APP_SHELL = [
   '/',
   '/guide',
@@ -46,6 +46,7 @@ const APP_SHELL = [
 const EXTERNAL_DOMAINS = [
   'api.whatsapp.com',
   'ipinfo.io',
+  'buy.stripe.com',
   'js.stripe.com',
   'checkout.stripe.com',
   'fonts.googleapis.com',
