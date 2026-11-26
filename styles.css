@@ -512,6 +512,45 @@ body {
   border-color: var(--accent-hover);
 }
 
+.launch-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Matte Secondary WhatsApp Business Button (non-shiny) */
+.button-business {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 20px;
+  background-color: rgba(228, 228, 231, 0.03);
+  border: 1px solid var(--border);
+  color: var(--ink-dim);
+  font-weight: 500;
+}
+
+.button-business .button-title {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.button-business img {
+  width: 17px;
+  height: 17px;
+  opacity: 0.72;
+  transition: opacity 150ms ease;
+}
+
+.button-business:hover {
+  background-color: rgba(228, 228, 231, 0.07);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.button-business:hover img {
+  opacity: 0.95;
+}
+
 /* Terminal Status / Dialer Feedback */
 #dialer-status {
   margin-top: 18px;
@@ -928,7 +967,52 @@ body {
   border-color: rgba(255, 107, 122, 0.45);
 }
 
-/* Stripe Buy Button Wrapper */
+/* Stripe Buy Button & Desktop QR Code Layout */
+.support-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.support-qr-panel {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .support-checkout-grid {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    gap: 24px;
+  }
+
+  .support-qr-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background-color: rgba(13, 13, 14, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .support-qr-img {
+    width: 136px;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .support-qr-caption {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-align: center;
+  }
+}
+
 .stripe-embed-wrap {
   display: flex;
   justify-content: flex-start;

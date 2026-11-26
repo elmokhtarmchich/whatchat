@@ -61,6 +61,7 @@ app.post('/contact_form.php', (req, res) => {
   res.status(200).send('Message sent successfully! <a href="/">Back to WatsapGO</a>');
 });
 
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'ignore' }));
 app.use(express.static(__dirname, { dotfiles: 'ignore' }));
 
 app.get('*', (req, res) => {

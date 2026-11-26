@@ -1,4 +1,4 @@
-const CACHE_NAME = 'watsapgo-v38';
+const CACHE_NAME = 'watsapgo-v40';
 const APP_SHELL = [
   '/',
   '/guide',
@@ -36,11 +36,13 @@ const APP_SHELL = [
   './icon/cut.svg',
   './icon/save.svg',
   './icon/openchaticon.svg',
+  './icon/business.svg',
   './images/WhatsApp.png',
   './images/whatsapp-bg.png',
   './images/logohead.png',
   './images/icons-192.png',
   './images/icons-512.png',
+  './assets/aistudio/qr_9B65kD7168Ke65Peuy6c002__1__69ee00c0.png',
 ];
 
 const EXTERNAL_DOMAINS = [

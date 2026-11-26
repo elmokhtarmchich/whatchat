@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearButton = document.querySelector('#btn3');
     const saveButton = document.querySelector('#btnSave');
     const openButton = document.querySelector('#btn4');
+    const businessButton = document.querySelector('#btnBusiness');
     let phoneInput = null;
 
     function getIp(callback) {
@@ -288,6 +289,32 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const cleanDigits = phoneNumber.replace(/\D/g, '');
       window.location.href = `https://api.whatsapp.com/send?phone=${encodeURIComponent(cleanDigits)}`;
+    };
+
+    window.openWhatsAppBusiness = function () {
+      const phoneNumber = getFormattedNumber();
+      if (!isValidPhone(phoneNumber)) {
+        showDialerBubble('Please enter a valid phone number before opening WhatsApp Business.', true);
+        return;
+      }
+      const cleanDigits = phoneNumber.replace(/\D/g, '');
+      const webFallback = `https://api.whatsapp.com/send?phone=${encodeURIComponent(cleanDigits)}`;
+      const ua = window.navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isAndroid) {
+        window.location.href = `intent://send?phone=${encodeURIComponent(cleanDigits)}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(webFallback)};end`;
+        return;
+      }
+
+      if (isIOS) {
+        window.location.href = `whatsapp-smb://send?phone=${encodeURIComponent(cleanDigits)}`;
+        return;
+      }
+
+      window.location.href = webFallback;
     };
 
     async function handlePaste() {
@@ -500,6 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (clearButton) clearButton.addEventListener('click', window.clearPhoneInput);
     if (saveButton) saveButton.addEventListener('click', openSaveContactModal);
     if (openButton) openButton.addEventListener('click', window.openChat);
+    if (businessButton) businessButton.addEventListener('click', window.openWhatsAppBusiness);
 
     if (waFab) {
       waFab.addEventListener('click', () => {
