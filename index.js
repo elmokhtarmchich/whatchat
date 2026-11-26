@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pasteButton = document.querySelector('#btn1');
     const pasteRowBtn = document.querySelector('#pasteRowBtn');
     const clearButton = document.querySelector('#btn3');
+    const saveButton = document.querySelector('#btnSave');
     const openButton = document.querySelector('#btn4');
     let phoneInput = null;
 
@@ -331,24 +332,152 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    function escapeVCardText(val) {
+      return String(val || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+    }
+
+    function buildVCard(phoneNumber, rawName) {
+      const cleanName = String(rawName || '').trim();
+      const displayName = cleanName || phoneNumber;
+      let structuredName = ';;;;';
+
+      if (cleanName) {
+        const parts = cleanName.split(/\s+/);
+        if (parts.length === 1) {
+          structuredName = `;${escapeVCardText(parts[0])};;;`;
+        } else {
+          const last = parts.pop();
+          const first = parts.join(' ');
+          structuredName = `${escapeVCardText(last)};${escapeVCardText(first)};;;`;
+        }
+      }
+
+      return [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${escapeVCardText(displayName)}`,
+        `N:${structuredName}`,
+        `TEL;TYPE=CELL,VOICE:${phoneNumber}`,
+        'NOTE:Saved via WatsapGO',
+        'END:VCARD',
+      ].join('\r\n');
+    }
+
+    function triggerVCardSave(phoneNumber, rawName) {
+      const vcard = buildVCard(phoneNumber, rawName);
+      const cleanSlug = String(rawName || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const filename = cleanSlug ? `${cleanSlug}.vcf` : `contact-${phoneNumber.replace(/\D/g, '')}.vcf`;
+      const ua = window.navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isIOS) {
+        window.location.href = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
+        showDialerBubble(`Contact card ready for <strong>${phoneNumber}</strong>. Tap Save in Contacts.`, false);
+        return;
+      }
+
+      const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      showDialerBubble(`Contact card ready for <strong>${phoneNumber}</strong>. Open the .vcf file to save to Contacts.`, false);
+    }
+
+    let saveModal = null;
+    let activeSavePhone = '';
+
+    function openSaveContactModal() {
+      const phoneNumber = getFormattedNumber();
+      if (!isValidPhone(phoneNumber)) {
+        showDialerBubble('Please enter a valid phone number before saving a contact.', true);
+        phoneInputField.focus();
+        return;
+      }
+      activeSavePhone = phoneNumber;
+
+      if (!saveModal) {
+        const backdrop = document.createElement('div');
+        backdrop.id = 'saveContactModal';
+        backdrop.className = 'pwa-modal-backdrop';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+        backdrop.setAttribute('aria-labelledby', 'saveModalTitle');
+        backdrop.hidden = true;
+
+        backdrop.innerHTML = `
+          <div class="pwa-modal">
+            <div class="pwa-modal-header">
+              <div>
+                <div class="pwa-modal-eyebrow">Local Contact Card (.VCF)</div>
+                <h2 class="pwa-modal-title" id="saveModalTitle">Save to Contacts</h2>
+              </div>
+              <button type="button" class="pwa-modal-x" aria-label="Close save contact dialog">&times;</button>
+            </div>
+            <p class="pwa-modal-subtitle">Generate a contact card on your device to save this number in your address book.</p>
+            <div class="save-phone-preview" id="saveContactPhonePreview"></div>
+            <form id="saveContactForm">
+              <label class="field-label" for="saveContactName">Contact name (optional)</label>
+              <input type="text" id="saveContactName" class="save-name-input" placeholder="e.g. Alex Delivery" autocomplete="name" maxlength="80">
+              <div class="pwa-modal-actions">
+                <button type="button" class="button" data-save-cancel>Cancel</button>
+                <button type="submit" class="button button-primary">Save Contact</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const closeSaveModal = () => {
+          backdrop.hidden = true;
+          if (saveButton) saveButton.focus();
+        };
+
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeSaveModal();
+        });
+        backdrop.querySelector('.pwa-modal-x').addEventListener('click', closeSaveModal);
+        backdrop.querySelector('[data-save-cancel]').addEventListener('click', closeSaveModal);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !backdrop.hidden) closeSaveModal();
+        });
+
+        backdrop.querySelector('#saveContactForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameVal = backdrop.querySelector('#saveContactName').value;
+          backdrop.hidden = true;
+          triggerVCardSave(activeSavePhone, nameVal);
+        });
+
+        document.body.appendChild(backdrop);
+        saveModal = backdrop;
+      }
+
+      saveModal.querySelector('#saveContactPhonePreview').textContent = phoneNumber;
+      const nameInput = saveModal.querySelector('#saveContactName');
+      nameInput.value = '';
+      saveModal.hidden = false;
+      nameInput.focus();
+    }
+
     if (pasteButton) pasteButton.addEventListener('click', handlePaste);
     if (pasteRowBtn) pasteRowBtn.addEventListener('click', handlePaste);
     if (dialerForm) dialerForm.addEventListener('submit', window.process);
     if (clearButton) clearButton.addEventListener('click', window.clearPhoneInput);
+    if (saveButton) saveButton.addEventListener('click', openSaveContactModal);
     if (openButton) openButton.addEventListener('click', window.openChat);
-
-    // Ensure #phone receives autofocus reliably after intl-tel-input initializes
-    const focusPhoneInput = () => {
-      if (!document.activeElement || document.activeElement === document.body) {
-        try {
-          phoneInputField.focus({ preventScroll: true });
-        } catch {
-          phoneInputField.focus();
-        }
-      }
-    };
-    focusPhoneInput();
-    window.requestAnimationFrame(focusPhoneInput);
 
     if (waFab) {
       waFab.addEventListener('click', () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'watsapgo-v29';
+const CACHE_NAME = 'watsapgo-v32';
 const APP_SHELL = [
   '/',
   '/guide',
@@ -34,6 +34,7 @@ const APP_SHELL = [
   './icon/paste.svg',
   './icon/check.svg',
   './icon/cut.svg',
+  './icon/save.svg',
   './icon/openchaticon.svg',
   './images/WhatsApp.png',
   './images/whatsapp-bg.png',
