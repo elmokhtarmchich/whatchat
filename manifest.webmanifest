@@ -2,12 +2,27 @@
   "id": "/",
   "name": "WatsapGO",
   "short_name": "WatsapGO",
-  "description": "Open a WhatsApp chat with any phone number.",
+  "description": "Open a WhatsApp chat with any phone number without saving temporary numbers to your contacts.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0d0d0e",
   "theme_color": "#0d0d0e",
+  "categories": [
+    "utilities",
+    "communication",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "share_target": {
     "action": "/",
     "method": "GET",
@@ -17,27 +32,97 @@
       "url": "url"
     }
   },
+  "shortcuts": [
+    {
+      "name": "New WhatsApp Chat",
+      "short_name": "New Chat",
+      "description": "Open the direct WhatsApp dialer",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/favicon/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Format Guide",
+      "short_name": "Guide",
+      "description": "View country codes and E.164 formatting tips",
+      "url": "/guide.html",
+      "icons": [
+        {
+          "src": "/favicon/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "FAQ",
+      "short_name": "FAQ",
+      "description": "Read answers to common WatsapGO questions",
+      "url": "/faq.html",
+      "icons": [
+        {
+          "src": "/favicon/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Support WatsapGO",
+      "short_name": "Support",
+      "description": "Help keep WatsapGO fast and ad-free",
+      "url": "/support.html",
+      "icons": [
+        {
+          "src": "/favicon/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/desktop-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "WatsapGO desktop dialer with quick actions, WhatsApp Business launch, and contact saving"
+    },
+    {
+      "src": "/screenshots/mobile-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "WatsapGO mobile one-click WhatsApp dialer"
+    }
+  ],
   "icons": [
     {
-      "src": "/favicon/app-icon_192x192.png",
+      "src": "/favicon/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon/app-icon_512x512.png",
+      "src": "/favicon/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon/web-app-manifest-192x192.png",
+      "src": "/favicon/maskable-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/favicon/web-app-manifest-512x512.png",
+      "src": "/favicon/maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

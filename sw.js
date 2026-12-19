@@ -1,11 +1,6 @@
-const CACHE_NAME = 'watsapgo-v40';
+const CACHE_NAME = 'watsapgo-v44';
 const APP_SHELL = [
   '/',
-  '/guide',
-  '/faq',
-  '/privacy',
-  '/contact',
-  '/support',
   './index.html',
   './guide.html',
   './faq.html',
@@ -23,10 +18,10 @@ const APP_SHELL = [
   './favicon/favicon.svg',
   './favicon/apple-touch-icon.png',
   './favicon/favicon-96x96.png',
-  './favicon/app-icon_192x192.png',
-  './favicon/app-icon_512x512.png',
   './favicon/web-app-manifest-192x192.png',
   './favicon/web-app-manifest-512x512.png',
+  './favicon/maskable-192x192.png',
+  './favicon/maskable-512x512.png',
   './icon/contact.svg',
   './icon/bell.svg',
   './icon/app.svg',
@@ -40,8 +35,6 @@ const APP_SHELL = [
   './images/WhatsApp.png',
   './images/whatsapp-bg.png',
   './images/logohead.png',
-  './images/icons-192.png',
-  './images/icons-512.png',
   './assets/aistudio/qr_9B65kD7168Ke65Peuy6c002__1__69ee00c0.png',
 ];
 
@@ -66,15 +59,40 @@ function isExternalRequest(url) {
   }
 }
 
+function isSameOriginCacheable(url) {
+  try {
+    const parsed = new URL(url);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      parsed.origin === self.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 function isNavigationRequest(request) {
   return request.mode === 'navigate' ||
     (request.method === 'GET' && request.headers.get('accept')?.includes('text/html'));
 }
 
+async function precacheResilient(cache, urls) {
+  await Promise.allSettled(
+    urls.map(async (assetUrl) => {
+      try {
+        const response = await fetch(assetUrl, { cache: 'reload' });
+        if (response.ok) {
+          await cache.put(assetUrl, response);
+        }
+      } catch {
+        // Ignore individual asset failures so one missing optional file never blocks activation
+      }
+    })
+  );
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => precacheResilient(cache, APP_SHELL))
       .then(() => self.skipWaiting())
   );
 });
@@ -97,7 +115,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = request.url;
 
-  if (isExternalRequest(url)) {
+  if (isExternalRequest(url) || !isSameOriginCacheable(url)) {
     return;
   }
 
@@ -117,7 +135,13 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(async () => {
+          return (
+            (await caches.match(request)) ||
+            (await caches.match('./index.html')) ||
+            (await caches.match('/'))
+          );
+        })
     );
     return;
   }

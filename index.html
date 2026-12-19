@@ -149,7 +149,17 @@
       <h1 id="dialer-heading">WatsapGO.</h1>
       <p class="desc">Start a WhatsApp chat with any phone number right away—without saving temporary numbers to your contacts.</p>
 
-      <section class="dialer-block" id="main" aria-labelledby="dialer-heading">
+      <section class="dialer-block has-frozen-lake" id="main" aria-labelledby="dialer-heading">
+        <div class="frozen-lake-overlay" id="frozenLakeOverlay" aria-hidden="true">
+          <canvas class="frozen-lake-canvas" id="frozenLakeCanvas"></canvas>
+        </div>
+        <button type="button" class="frozen-lake-close" id="frozenLakeClose" aria-label="Hide frozen lake overlay" title="Hide frozen lake overlay">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5l7 7"></path>
+            <path d="M11.5 4.5l-7 7"></path>
+          </svg>
+        </button>
+
         <div class="dialer-header">
           <span class="dialer-header-title">Direct WhatsApp Chat</span>
           <a href="/guide" class="text-link">Format guide</a>

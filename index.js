@@ -22,13 +22,11 @@ window.addEventListener('appinstalled', () => {
 
 // Service worker registration for offline PWA support
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
-      .catch((error) => {
-        console.error('Error during service worker registration:', error);
-      });
-  });
+  navigator.serviceWorker
+    .register('/sw.js', { scope: '/' })
+    .catch((error) => {
+      console.error('Error during service worker registration:', error);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -883,5 +881,406 @@ document.addEventListener('DOMContentLoaded', () => {
         if (closeBtn) closeBtn.focus();
       });
     });
+  }
+
+  // Frozen Lake seasonal overlay over section#main
+  const frozenMain = document.querySelector('#main');
+  const frozenOverlay = document.querySelector('#frozenLakeOverlay');
+  const frozenCanvas = document.querySelector('#frozenLakeCanvas');
+  const frozenCloseBtn = document.querySelector('#frozenLakeClose');
+
+  if (frozenMain && frozenOverlay && frozenCanvas && frozenCloseBtn) {
+    const STORAGE_KEY = 'watsapgo_frozen_lake_hidden';
+    const isHiddenSaved = (() => {
+      try {
+        return window.localStorage.getItem(STORAGE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    })();
+
+    const hideOverlayImmediate = () => {
+      frozenMain.classList.remove('has-frozen-lake');
+      frozenOverlay.hidden = true;
+      frozenCloseBtn.hidden = true;
+    };
+
+    if (isHiddenSaved) {
+      hideOverlayImmediate();
+    } else {
+      const ctx = frozenCanvas.getContext('2d');
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let rafId = 0;
+      let stopped = false;
+
+      // Deterministic seed helper so cracks stay crisp and consistent
+      let seed = 4219;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      let snowMotes = [];
+      let glints = [];
+      let crackPaths = [];
+      let dendritePaths = [];
+
+      const buildDendrite = (cx, cy, angle, len, depth) => {
+        const ex = cx + Math.cos(angle) * len;
+        const ey = cy + Math.sin(angle) * len;
+        dendritePaths.push({ x1: cx, y1: cy, x2: ex, y2: ey, depth });
+        if (depth > 0 && len > 5) {
+          const midX = cx + Math.cos(angle) * (len * 0.58);
+          const midY = cy + Math.sin(angle) * (len * 0.58);
+          buildDendrite(midX, midY, angle - 0.62, len * 0.48, depth - 1);
+          buildDendrite(midX, midY, angle + 0.62, len * 0.48, depth - 1);
+        }
+      };
+
+      const buildCrack = (x, y, angle, segments, stepLen, branchesLeft) => {
+        const pts = [{ x, y }];
+        let cx = x;
+        let cy = y;
+        let a = angle;
+        for (let i = 0; i < segments; i++) {
+          const len = stepLen * (0.65 + rand() * 0.7);
+          a += (rand() - 0.5) * 0.52;
+          cx += Math.cos(a) * len;
+          cy += Math.sin(a) * len;
+          pts.push({ x: cx, y: cy });
+          if (branchesLeft > 0 && i > 0 && i < segments - 1 && rand() < 0.38) {
+            const side = rand() < 0.5 ? -1 : 1;
+            buildCrack(
+              cx,
+              cy,
+              a + side * (0.45 + rand() * 0.45),
+              Math.max(2, segments - i - 1),
+              stepLen * 0.68,
+              branchesLeft - 1
+            );
+          }
+        }
+        crackPaths.push({ pts, depth: branchesLeft });
+      };
+
+      const rebuildSceneGeometry = () => {
+        seed = 4219;
+        crackPaths = [];
+        dendritePaths = [];
+
+        const edgeScale = Math.min(1, Math.max(0.45, width / 580));
+        const holeX = Math.min(Math.max(106, width * 0.2), 146);
+        const holeY = height - 22;
+
+        // Corner & edge hairline ice cracks (kept near edges so center controls stay clear)
+        buildCrack(0, height * 0.14, 0.3, 4, 15 * edgeScale, 1);
+        buildCrack(0, height - 18, -0.2, 3, 18 * edgeScale, 1);
+        buildCrack(width * 0.74, 0, Math.PI * 0.56, 3, 14 * edgeScale, 1);
+        buildCrack(width, height * 0.16, Math.PI * 0.88, 4, 16 * edgeScale, 1);
+        buildCrack(width, height * 0.74, Math.PI * 1.12, 4, 16 * edgeScale, 1);
+        buildCrack(width * 0.58, height, -Math.PI * 0.62, 3, 14 * edgeScale, 1);
+
+        // Radial cracks around the ice-fishing hole
+        buildCrack(holeX + 12, holeY - 6, -0.32, 3, 14 * edgeScale, 1);
+        buildCrack(holeX - 10, holeY - 8, -2.55, 2, 12 * edgeScale, 0);
+        buildCrack(holeX + 14, holeY + 5, 0.25, 3, 13 * edgeScale, 0);
+
+        // Corner fern-like frost dendrites
+        buildDendrite(width - 2, 2, Math.PI * 0.78, 30 * edgeScale, 2);
+        buildDendrite(width - 2, 2, Math.PI * 0.6, 20 * edgeScale, 2);
+        buildDendrite(width - 2, 2, Math.PI * 0.94, 22 * edgeScale, 2);
+        buildDendrite(width - 2, height - 2, -Math.PI * 0.76, 28 * edgeScale, 2);
+        buildDendrite(width - 2, height - 2, -Math.PI * 0.58, 18 * edgeScale, 1);
+        buildDendrite(2, height - 2, -Math.PI * 0.24, 22 * edgeScale, 2);
+        buildDendrite(2, 2, Math.PI * 0.25, 20 * edgeScale, 1);
+
+        snowMotes = Array.from({ length: 28 }, () => ({
+          x: rand() * width,
+          y: rand() * height,
+          r: 0.7 + rand() * 1.4,
+          vx: -0.08 - rand() * 0.14,
+          vy: 0.12 + rand() * 0.24,
+          alpha: 0.18 + rand() * 0.42,
+        }));
+
+        glints = Array.from({ length: 16 }, () => {
+          const onEdge = rand() < 0.75;
+          return {
+            x: onEdge
+              ? (rand() < 0.5 ? rand() * 48 : width - rand() * 52)
+              : rand() * width,
+            y: onEdge ? rand() * height : height - rand() * 46,
+            phase: rand() * Math.PI * 2,
+            speed: 0.015 + rand() * 0.025,
+            size: 1 + rand() * 1.4,
+          };
+        });
+      };
+
+      const resizeCanvas = () => {
+        const rect = frozenOverlay.getBoundingClientRect();
+        width = Math.max(1, Math.round(rect.width));
+        height = Math.max(1, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        frozenCanvas.width = Math.round(width * dpr);
+        frozenCanvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rebuildSceneGeometry();
+      };
+
+      const px = (x, y, w, h, color, p) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x * p), Math.round(y * p), Math.ceil(w * p), Math.ceil(h * p));
+      };
+
+      const drawPixelScene = (t) => {
+        const p = width < 420 ? 1.7 : 2;
+        const holeX = Math.min(Math.max(108, width * 0.2), 146);
+        const holeY = height - 22;
+
+        // Frozen rim shelf along the bottom edge
+        const shelfGrad = ctx.createLinearGradient(0, height - 48, 0, height);
+        shelfGrad.addColorStop(0, 'rgba(130, 205, 250, 0)');
+        shelfGrad.addColorStop(1, 'rgba(145, 218, 255, 0.2)');
+        ctx.fillStyle = shelfGrad;
+        ctx.fillRect(0, height - 48, width, 48);
+
+        // Ice-fishing hole warm/cyan glow + ripple
+        const holeGlow = ctx.createRadialGradient(holeX, holeY, 2, holeX, holeY, 26);
+        holeGlow.addColorStop(0, 'rgba(120, 224, 255, 0.42)');
+        holeGlow.addColorStop(0.55, 'rgba(72, 175, 232, 0.16)');
+        holeGlow.addColorStop(1, 'rgba(72, 175, 232, 0)');
+        ctx.fillStyle = holeGlow;
+        ctx.beginPath();
+        ctx.ellipse(holeX, holeY, 26, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark ice hole with crisp bright rim
+        ctx.fillStyle = '#061522';
+        ctx.beginPath();
+        ctx.ellipse(holeX, holeY, 13, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(195, 240, 255, 0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(holeX, holeY, 13.5, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle water ripple
+        const ripple = (t * 0.014) % 1;
+        ctx.strokeStyle = `rgba(170, 235, 255, ${(1 - ripple) * 0.5})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(holeX, holeY, 3 + ripple * 8, 1.5 + ripple * 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Pixel-art origin near the left edge of the ice hole
+        const ox = holeX - 58;
+        const oy = height - 42;
+        const bob = Math.sin(t * 0.004) > 0.25 ? 1 : 0;
+
+        // Warm golden lantern pool on the ice beneath companion bot
+        const lampX = ox + 17 * p;
+        const lampY = oy + 11 * p;
+        const lampPulse = 0.9 + Math.sin(t * 0.005) * 0.1;
+        const warmGlow = ctx.createRadialGradient(lampX, lampY, 1, lampX, lampY, 32 * lampPulse);
+        warmGlow.addColorStop(0, 'rgba(255, 218, 130, 0.42)');
+        warmGlow.addColorStop(0.45, 'rgba(255, 178, 72, 0.14)');
+        warmGlow.addColorStop(1, 'rgba(255, 178, 72, 0)');
+        ctx.fillStyle = warmGlow;
+        ctx.beginPath();
+        ctx.ellipse(lampX, lampY + 4, 34, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(ox, oy);
+
+        // Little wooden crate / tackle box
+        px(1, 10, 5, 4, '#6e4f35', p);
+        px(1, 10, 5, 1, '#9b734e', p);
+        px(2, 11, 3, 2, '#b9936c', p);
+
+        // Soft reflection under bot & angler
+        ctx.globalAlpha = 0.22;
+        px(9, 15, 7, 3, '#c8d6df', p);
+        px(19, 15, 5, 3, '#725d4c', p);
+        ctx.globalAlpha = 1;
+
+        // Cozy pixel companion bot (warm cream chassis + glowing visor)
+        px(10, 4, 5, 1, '#d8d2c6', p);
+        px(9, 5, 7, 7, '#ece6da', p);
+        px(9, 12, 7, 2, '#b6b0a4', p);
+        px(10, 6, 5, 2, '#1d2d3a', p); // visor
+        px(11, 6, 1, 1, '#7ce8ff', p); // eye left
+        px(13, 6, 1, 1, '#7ce8ff', p); // eye right
+        px(12, 2, 1, 2, '#9fa8b0', p); // antenna
+        px(12, 1, 1, 1, '#ffcf6b', p); // antenna glow tip
+        px(15, 8, 2, 3, '#ffcf6b', p); // little warm side lantern
+        px(16, 9, 1, 1, '#fff6cf', p);
+
+        // Pixel-art ice-fisher (beanie, warm parka, sitting by the hole)
+        px(19, 4 + bob * 0.2, 4, 2, '#c86030', p); // orange beanie
+        px(20, 3 + bob * 0.2, 2, 1, '#e87e42', p);
+        px(20, 6, 3, 2, '#f0c4a0', p); // face
+        px(18, 8, 6, 5, '#596b78', p); // jacket
+        px(19, 8, 4, 2, '#d9cfc0', p); // scarf/fur trim
+        px(23, 9, 2, 1, '#f0c4a0', p); // hand holding rod
+        px(19, 13, 2, 2, '#28313a', p); // boot
+        px(22, 13, 3, 1, '#28313a', p); // extended boot
+
+        ctx.restore();
+
+        // Fishing rod & bobbing line into the hole
+        const rodStartX = ox + 24.5 * p;
+        const rodStartY = oy + 9.2 * p;
+        const tipX = holeX - 1;
+        const tipY = holeY - 19 + bob;
+        ctx.strokeStyle = '#9aa8b4';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(rodStartX, rodStartY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(215, 242, 255, 0.72)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(holeX, holeY + bob * 0.8);
+        ctx.stroke();
+
+        // Tiny glowing red/white bobber
+        const by = holeY - 1 + bob * 0.9;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(holeX - 1.5), Math.round(by - 2), 3, 2);
+        ctx.fillStyle = '#ff5a5f';
+        ctx.fillRect(Math.round(holeX - 1.5), Math.round(by), 3, 2);
+      };
+
+      const render = (t) => {
+        if (stopped) return;
+        ctx.clearRect(0, 0, width, height);
+
+        // Dendrite corner frost crystals
+        ctx.lineCap = 'round';
+        dendritePaths.forEach((seg) => {
+          ctx.strokeStyle =
+            seg.depth === 2
+              ? 'rgba(215, 244, 255, 0.34)'
+              : seg.depth === 1
+                ? 'rgba(195, 236, 255, 0.24)'
+                : 'rgba(180, 228, 255, 0.16)';
+          ctx.lineWidth = seg.depth === 2 ? 1.1 : 0.75;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+        });
+
+        // Etched hairline ice cracks
+        crackPaths.forEach((crack) => {
+          ctx.strokeStyle = 'rgba(8, 32, 52, 0.32)';
+          ctx.lineWidth = crack.depth > 0 ? 1.6 : 1;
+          ctx.beginPath();
+          crack.pts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y + 0.7);
+            else ctx.lineTo(pt.x, pt.y + 0.7);
+          });
+          ctx.stroke();
+
+          ctx.strokeStyle = crack.depth > 0 ? 'rgba(220, 246, 255, 0.56)' : 'rgba(195, 235, 255, 0.36)';
+          ctx.lineWidth = crack.depth > 0 ? 0.95 : 0.65;
+          ctx.beginPath();
+          crack.pts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        });
+
+        // Charming pixel-art ice-fishing scene along the bottom rim
+        drawPixelScene(t);
+
+        // Specular frost glints
+        glints.forEach((g) => {
+          const twinkle = 0.2 + 0.8 * Math.max(0, Math.sin(t * g.speed * 0.06 + g.phase));
+          ctx.fillStyle = `rgba(225, 248, 255, ${twinkle * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Gentle drifting snow motes
+        snowMotes.forEach((m) => {
+          if (!prefersReduced) {
+            m.x += m.vx;
+            m.y += m.vy;
+            if (m.y > height + 4) {
+              m.y = -4;
+              m.x = Math.random() * width;
+            }
+            if (m.x < -4) {
+              m.x = width + 4;
+            }
+          }
+          ctx.fillStyle = `rgba(224, 246, 255, ${m.alpha})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (!prefersReduced) {
+          rafId = window.requestAnimationFrame(render);
+        }
+      };
+
+      const onResize = () => {
+        if (stopped) return;
+        resizeCanvas();
+        if (prefersReduced) {
+          render(0);
+        }
+      };
+
+      resizeCanvas();
+      render(0);
+
+      let resizeObserver = null;
+      if (typeof window.ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(onResize);
+        resizeObserver.observe(frozenOverlay);
+      } else {
+        window.addEventListener('resize', onResize);
+      }
+
+      frozenCloseBtn.addEventListener('click', () => {
+        stopped = true;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+        } else {
+          window.removeEventListener('resize', onResize);
+        }
+        try {
+          window.localStorage.setItem(STORAGE_KEY, '1');
+        } catch {
+          // Ignore storage errors
+        }
+        frozenOverlay.classList.add('is-hiding');
+        frozenCloseBtn.style.opacity = '0';
+        frozenMain.classList.remove('has-frozen-lake');
+        window.setTimeout(() => {
+          frozenOverlay.hidden = true;
+          frozenCloseBtn.hidden = true;
+        }, 280);
+      });
+    }
   }
 });
