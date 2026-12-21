@@ -3,10 +3,8 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "REPLACE_WITH_ANDROID_PACKAGE_NAME",
-      "sha256_cert_fingerprints": [
-        "REPLACE_WITH_SHA256_SIGNING_CERTIFICATE_FINGERPRINT"
-      ]
+      "package_name": "net.watsapgo.twa",
+        "sha256_cert_fingerprints": ["A8:DC:A2:07:86:FE:83:CC:3D:D4:AF:87:BD:F9:BC:80:C3:27:97:36:F6:9D:7A:F6:D2:DC:24:1A:EA:11:88:78"]
     }
   }
 ]
