@@ -11,13 +11,21 @@ const contactSubmissions = [];
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-// Prevent exposing server/config files as static assets
+// Prevent exposing server/config files as static assets (allow /.well-known/assetlinks.json)
 app.use((req, res, next) => {
   const blocked = ['/server.js', '/package.json', '/package-lock.json', '/metadata.json'];
-  if (blocked.includes(req.path) || req.path.startsWith('/.')) {
+  if (
+    blocked.includes(req.path) ||
+    (req.path.startsWith('/.') && req.path !== '/.well-known/assetlinks.json')
+  ) {
     return res.status(404).send('Not found');
   }
   next();
+});
+
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  res.type('application/json');
+  res.sendFile(path.join(__dirname, '.well-known', 'assetlinks.json'));
 });
 
 // Clean page routes
