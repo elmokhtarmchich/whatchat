@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "net.watsapgo.twa",
-        "sha256_cert_fingerprints": ["A8:DC:A2:07:86:FE:83:CC:3D:D4:AF:87:BD:F9:BC:80:C3:27:97:36:F6:9D:7A:F6:D2:DC:24:1A:EA:11:88:78"]
+      "sha256_cert_fingerprints": ["A8:DC:A2:07:86:FE:83:CC:3D:D4:AF:87:BD:F9:BC:80:C3:27:97:36:F6:9D:7A:F6:D2:DC:24:1A:EA:11:88:78"]
     }
   }
 ]
